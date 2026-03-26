@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>RK4 Full Step Solver</title>
+
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+<style>
+body { font-family: Arial; background:#e9aedd; padding:20px; }
+.container { background:rgb(252, 252, 252); padding:20px; border-radius:10px; }
+input { margin:5px; padding:5px; }
+button { padding:8px 15px; }
+#steps { background:rgba(95, 207, 254, 0.852); padding:15px; margin-top:20px; }
+#answers { background:#d4d478; padding:15px; margin-top:20px; }
+table { width:100%; margin-top:20px; border-collapse:collapse; }
+th, td { border:1px solid rgb(225, 199, 231); padding:6px; text-align:center; }
+</style>
+</head>
+
+<body>
+
+<h2>Runge-Kutta 4th Order (Step-by-Step Solver)</h2>
+
+<div class="container">
+
+<h3>Formula Used</h3>
+
+$$k_1 = h f(x_n, y_n)$$
+$$k_2 = h f(x_n + \frac{h}{2}, y_n + \frac{k_1}{2})$$
+$$k_3 = h f(x_n + \frac{h}{2}, y_n + \frac{k_2}{2})$$
+$$k_4 = h f(x_n + h, y_n + k_3)$$
+$$y_{n+1} = y_n + \frac{1}{6}(k_1 + 2k_2 + 2k_3 + k_4)$$
+
+<br>
+
+Enter dy/dx = 
+<input type="text" id="equation" placeholder="Example: x*x*y + x"><br>
+
+Initial x₀ = <input type="number" id="x0" step="any">
+Initial y₀ = <input type="number" id="y0" step="any"><br>
+
+Step size h = <input type="number" id="h" step="any">
+Final xₙ = <input type="number" id="xn" step="any"><br>
+
+Decimal places = <input type="number" id="decimal" value="4">
+
+<button onclick="solve()">Solve</button>
+
+<div id="steps"></div>
+<div id="answers"></div>
+
+</div>
+
+<script>
+
+function solve(){
+
+let eq = document.getElementById("equation").value;
+
+let f;
+try{
+    f = new Function("x","y","return " + eq);
+}catch{
+    alert("Invalid equation!");
+    return;;
+}
+
+let x = parseFloat(document.getElementById("x0").value);
+let y = parseFloat(document.getElementById("y0").value);
+let h = parseFloat(document.getElementById("h").value);
+let xn = parseFloat(document.getElementById("xn").value);
+let d = parseInt(document.getElementById("decimal").value);
+
+let steps = document.getElementById("steps");
+let answers = document.getElementById("answers");
+
+steps.innerHTML = "<h3>Step-by-Step Calculation</h3>";
+answers.innerHTML = "<h3>Final Answers</h3>";
+
+let stepCount = 1;
+
+while(x < xn - 1e-9){
+
+let k1 = h * f(x,y);
+let k2 = h * f(x + h/2, y + k1/2);
+let k3 = h * f(x + h/2, y + k2/2);
+let k4 = h * f(x + h, y + k3);
+
+let yNext = y + (1/6)*(k1 + 2*k2 + 2*k3 + k4);
+
+steps.innerHTML += `
+<hr>
+<b>Step ${stepCount}</b><br>
+xₙ = ${x.toFixed(d)}, yₙ = ${y.toFixed(d)}<br><br>
+
+k₁ = h f(xₙ, yₙ) = ${k1.toFixed(d)}<br>
+k₂ = h f(xₙ + h/2, yₙ + k₁/2) = ${k2.toFixed(d)}<br>
+k₃ = h f(xₙ + h/2, yₙ + k₂/2) = ${k3.toFixed(d)}<br>
+k₄ = h f(xₙ + h, yₙ + k₃) = ${k4.toFixed(d)}<br><br>
+
+yₙ₊₁ = yₙ + (1/6)(k₁ + 2k₂ + 2k₃ + k₄)<br>
+y${stepCount} = ${yNext.toFixed(d)}<br>
+`;
+
+x = x + h;
+y = yNext;
+
+answers.innerHTML += `
+y(${x.toFixed(1)}) = ${y.toFixed(d)} <br>
+`;
+
+stepCount++;
+}
+
+}
+
+</script>
+
+</body>
+</html>
